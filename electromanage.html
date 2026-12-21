@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ElectroManage Electricals</title>
+<style>
+:root{--bg:#f4f7fb;--panel:#fff;--ink:#172033;--muted:#68758b;--line:#e5eaf2;--brand:#145c45;--brand2:#1d8060;--red:#c43d4b;--amber:#a76a00}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:#102d27;color:#fff;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:3}
+.brand{display:flex;align-items:center;gap:11px;font-weight:750;font-size:18px}.bolt{background:#d9f7e9;color:#145c45;border-radius:10px;padding:8px;font-size:20px}
+header small{color:#c5ded5;font-weight:400}.wrap{max-width:1200px;margin:auto;padding:20px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.tab,button{border:0;border-radius:9px;padding:10px 14px;font:inherit;cursor:pointer}.tab{background:#e8edf3;color:#344157}.tab.active,button.primary{background:var(--brand);color:white}.tab:hover,button:hover{filter:brightness(.97)}button.secondary{background:#edf2f7;color:#263348}button.danger{background:#fff0f1;color:var(--red)}button:disabled{opacity:.5;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 2px 8px #17203308}.metric small{color:var(--muted)}.metric strong{display:block;font-size:25px;margin-top:5px}.metric .hint{font-size:12px;color:var(--muted);margin-top:3px}
+.panel{margin-top:16px}.panel h2{font-size:17px;margin:0 0 13px}.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.row .fit{flex:0 0 auto}
+input,select{width:100%;padding:10px 11px;border:1px solid #d7deea;border-radius:8px;background:#fff;color:var(--ink);font:inherit;min-width:0}
+label{display:block;color:#4d5b70;font-size:13px;margin:0 0 5px}.field{margin-bottom:11px}table{width:100%;border-collapse:collapse;min-width:620px}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line);font-size:14px}th{color:var(--muted);font-weight:600;background:#fafbfd}td.num,th.num{text-align:right}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px}
+.pill{display:inline-block;padding:3px 8px;border-radius:30px;font-size:12px;background:#e9f7ef;color:#176344}.pill.low{background:#fff3df;color:#946000}.muted{color:var(--muted)}.empty{text-align:center;padding:28px;color:var(--muted)}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.hidden{display:none!important}.total{font-size:20px;font-weight:750}.right{text-align:right}.bill-items{display:grid;gap:8px}.bill-line{display:grid;grid-template-columns:2fr .7fr 1fr auto;gap:8px;align-items:end}.notice{background:#fff8e8;border:1px solid #f1dfb5;padding:11px;border-radius:9px;color:#795600;font-size:13px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:24px}
+@media(max-width:760px){.wrap{padding:13px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.form-grid{grid-template-columns:1fr}header{padding:13px}.hide-mobile{display:none}.bill-line{grid-template-columns:1.5fr .7fr 1fr auto}.tab{padding:9px 11px;font-size:13px}}
+@media print{header,nav,.no-print,footer{display:none!important}body{background:white}.wrap{padding:0;max-width:none}.panel,.card{box-shadow:none;border:0}.print-area{display:block!important}}
+</style></head>
+<body>
+<header><div class="brand"><span class="bolt">⚡</span><div>ElectroManage Electricals<br><small>Shop management · INR</small></div></div><div class="hide-mobile"><small id="today"></small></div></header>
+<div class="wrap">
+<nav class="no-print" id="nav">
+<button class="tab active" data-page="dashboard">Dashboard</button><button class="tab" data-page="products">Products & Stock</button><button class="tab" data-page="billing">New Bill</button><button class="tab" data-page="sales">Sales</button><button class="tab" data-page="settings">Shop Settings</button>
+</nav>
+<main id="dashboard" class="page">
+<div class="grid">
+<div class="card metric"><small>Today's sales</small><strong id="mSales">₹0.00</strong><div class="hint">Invoices created today</div></div>
+<div class="card metric"><small>Estimated gross profit</small><strong id="mProfit">₹0.00</strong><div class="hint">Based on item purchase cost</div></div>
+<div class="card metric"><small>Products</small><strong id="mProducts">0</strong><div class="hint">Unique product items</div></div>
+<div class="card metric"><small>Low stock</small><strong id="mLow">0</strong><div class="hint">At or below reorder level</div></div>
+</div>
+<div class="panel"><div class="section-head"><h2>Low-stock products</h2><button class="secondary no-print" onclick="showPage('products')">Manage stock</button></div><div id="lowStock"></div></div>
+<div class="panel"><h2>Recent invoices</h2><div id="recentSales"></div></div>
+</main>
+<main id="products" class="page hidden">
+<div class="panel">
+<div class="section-head"><h2>Product catalogue</h2><button class="primary no-print" onclick="openProductForm()">+ Add product</button></div>
+<div id="productForm" class="hidden no-print">
+<div class="form-grid">
+<div class="field"><label>Product name *</label><input id="pName" placeholder="e.g. LED Bulb 9W"></div>
+<div class="field"><label>SKU / code</label><input id="pSku" placeholder="Optional"></div>
+<div class="field"><label>Category</label><input id="pCategory" placeholder="Lighting, Wire, Switch..."></div>
+<div class="field"><label>Unit</label><select id="pUnit"><option>Piece</option><option>Meter</option><option>Roll</option><option>Box</option><option>Set</option><option>Packet</option></select></div>
+<div class="field"><label>Purchase price (₹) *</label><input id="pCost" type="number" min="0" step=".01"></div>
+<div class="field"><label>Selling price before GST (₹) *</label><input id="pPrice" type="number" min="0" step=".01"></div>
+<div class="field"><label>GST rate</label><select id="pGst"><option value="0">0%</option><option value="5">5%</option><option value="12">12%</option><option value="18" selected>18%</option><option value="28">28%</option></select></div>
+<div class="field"><label>Opening stock</label><input id="pStock" type="number" min="0" step="1" value="0"></div>
+<div class="field"><label>Low-stock alert level</label><input id="pReorder" type="number" min="0" step="1" value="5"></div>
+</div><div class="row"><button class="primary fit" onclick="saveProduct()">Save product</button><button class="secondary fit" onclick="closeProductForm()">Cancel</button></div><p class="muted" id="pError"></p><hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+</div>
+<div class="row no-print"><div><input id="productSearch" placeholder="Search name, SKU or category..." oninput="renderProducts()"></div><div class="fit"><button class="secondary" onclick="exportProducts()">Export CSV</button></div></div>
+<div id="productTable" style="margin-top:12px"></div>
+</div></main>
+<main id="billing" class="page hidden">
+<div class="panel">
+<h2>Create tax invoice</h2>
+<div class="form-grid">
+<div class="field"><label>Customer name</label><input id="cName" placeholder="Walk-in customer"></div>
+<div class="field"><label>Customer phone</label><input id="cPhone" placeholder="Optional"></div>
+<div class="field"><label>Customer GSTIN</label><input id="cGstin" placeholder="Optional"></div>
+<div class="field"><label>Place of supply / State</label><input id="cState" placeholder="e.g. Kerala"></div>
+</div>
+<div class="section-head"><h2>Items</h2><button class="secondary no-print" onclick="addBillLine()">+ Add item</button></div>
+<div id="billLines" class="bill-items"></div>
+<div class="row" style="justify-content:flex-end;margin-top:16px"><div style="max-width:340px;width:100%">
+<div class="row"><span class="muted">Taxable amount</span><strong id="bTaxable">₹0.00</strong></div><div class="row"><span class="muted">GST</span><strong id="bGst">₹0.00</strong></div><div class="row"><span class="muted">Grand total</span><strong class="total" id="bTotal">₹0.00</strong></div>
+<div class="field" style="margin-top:10px"><label>Discount (₹)</label><input id="bDiscount" type="number" min="0" value="0" oninput="calcBill()"></div>
+<div class="field"><label>Payment method</label><select id="bPayment"><option>Cash</option><option>UPI</option><option>Card</option><option>Bank transfer</option><option>Credit</option></select></div>
+<button class="primary no-print" style="width:100%" onclick="completeSale()">Save invoice & print</button>
+</div></div><p id="billError" class="muted"></p>
+</div></main>
+<main id="sales" class="page hidden"><div class="panel"><div class="section-head"><h2>Sales & invoices</h2><button class="secondary no-print" onclick="exportSales()">Export CSV</button></div><div id="salesTable"></div></div></main>
+<main id="settings" class="page hidden"><div class="panel"><h2>Shop settings</h2><div class="form-grid">
+<div class="field"><label>Shop name</label><input id="sName" value="ElectroManage Electricals"></div><div class="field"><label>GSTIN</label><input id="sGstin" placeholder="Enter your 15-character GSTIN"></div>
+<div class="field"><label>Address</label><input id="sAddress" placeholder="Shop address"></div><div class="field"><label>Phone</label><input id="sPhone" placeholder="Shop phone number"></div>
+<div class="field"><label>State</label><input id="sState" value="Kerala"></div><div class="field"><label>Invoice prefix</label><input id="sPrefix" value="EME"></div>
+</div><button class="primary no-print" onclick="saveSettings()">Save settings</button><p class="muted" id="settingsMsg"></p><div class="notice" style="margin-top:16px">Data is stored in this browser on this device. This starter version does not sync between devices or provide cloud backup or user accounts. Export your data regularly. Confirm GST treatment, invoice fields and tax rates with your accountant before issuing real invoices.</div><hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><h2>Data backup</h2><div class="row no-print"><button class="secondary fit" onclick="backupData()">Download backup</button><label class="fit" style="margin:0"><input type="file" id="restoreFile" accept="application/json" onchange="restoreData(event)"></label></div></div></main>
+</div><footer>ElectroManage · Starter edition · Data stays in this browser</footer>
+<script>
+const KEY='electromanage_v1';
+let db=loadDB(), billRows=[];
+function blank(){return {products:[],sales:[],settings:{name:'ElectroManage Electricals',gstin:'',address:'',phone:'',state:'Kerala',prefix:'EME'},counter:1}}
+function loadDB(){try{return JSON.parse(localStorage.getItem(KEY))||blank()}catch{return blank()}}
+function saveDB(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
+function money(n){return new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR'}).format(Number(n)||0)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function today(){return new Date().toLocaleDateString('en-CA')}
+document.getElementById('today').textContent=new Date().toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+function showPage(p){document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));document.getElementById(p).classList.remove('hidden');document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.page===p));if(p==='billing'&&!billRows.length)addBillLine()}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+function openProductForm(){document.getElementById('productForm').classList.remove('hidden')}
+function closeProductForm(){document.getElementById('productForm').classList.add('hidden')}
+function saveProduct(){
+ const name=pName.value.trim(),cost=+pCost.value,price=+pPrice.value,stock=+pStock.value,reorder=+pReorder.value;
+ if(!name||pCost.value===''||pPrice.value===''||[cost,price,stock,reorder].some(x=>!Number.isFinite(x)||x<0)){pError.textContent='Enter a name and valid non-negative prices and quantities.';return}
+ db.products.push({id:crypto.randomUUID(),name,sku:pSku.value.trim(),category:pCategory.value.trim(),unit:pUnit.value,cost,price,gst:+pGst.value,stock,reorder});
+ ['pName','pSku','pCategory','pCost','pPrice'].forEach(id=>document.getElementById(id).value='');pStock.value=0;pReorder.value=5;pError.textContent='';closeProductForm();saveDB()
+}
+function renderProducts(){
+ const q=(productSearch.value||'').toLowerCase(),items=db.products.filter(p=>[p.name,p.sku,p.category].join(' ').toLowerCase().includes(q));
+ productTable.innerHTML=items.length?`<div class="table-wrap"><table><thead><tr><th>Product</th><th>SKU / Category</th><th class="num">Cost</th><th class="num">Price</th><th class="num">GST</th><th class="num">Stock</th><th></th></tr></thead><tbody>${items.map(p=>`<tr><td><b>${esc(p.name)}</b><br><small class="muted">${esc(p.unit)}</small></td><td>${esc(p.sku)}<br><small class="muted">${esc(p.category)}</small></td><td class="num">${money(p.cost)}</td><td class="num">${money(p.price)}</td><td class="num">${p.gst}%</td><td class="num"><span class="pill ${p.stock<=p.reorder?'low':''}">${p.stock}</span></td><td><button class="secondary" onclick="adjustStock('${p.id}')">Stock</button> <button class="danger" onclick="deleteProduct('${p.id}')">×</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No products yet. Add your first electrical item.</div>'
+}
+function adjustStock(id){let p=db.products.find(x=>x.id===id),v=prompt(`Current stock: ${p.stock}\nEnter quantity to add (use negative number to reduce):`);if(v===null)return;let n=Number(v);if(!Number.isFinite(n)||p.stock+n<0){alert('Invalid quantity. Stock cannot be negative.');return}p.stock+=n;saveDB()}
+function deleteProduct(id){if(confirm('Delete this product? Existing invoices will remain.')){db.products=db.products.filter(p=>p.id!==id);saveDB()}}
+function addBillLine(){billRows.push({id:crypto.randomUUID(),productId:'',qty:1});renderBillLines()}
+function renderBillLines(){
+ billLines.innerHTML=billRows.map((r,i)=>`<div class="bill-line"><div><label>Product</label><select onchange="setBillProduct('${r.id}',this.value)"><option value="">Select product</option>${db.products.map(p=>`<option value="${p.id}" ${p.id===r.productId?'selected':''}>${esc(p.name)} · ${money(p.price)} · stock ${p.stock}</option>`).join('')}</select></div><div><label>Qty</label><input type="number" min="1" step="1" value="${r.qty}" onchange="setBillQty('${r.id}',this.value)"></div><div><label>Line total</label><strong>${money(lineAmount(r))}</strong></div><button class="danger" onclick="removeBillLine('${r.id}')">×</button></div>`).join('');calcBill()
+}
+function setBillProduct(id,v){let r=billRows.find(x=>x.id===id);r.productId=v;renderBillLines()}
+function setBillQty(id,v){let r=billRows.find(x=>x.id===id);r.qty=Math.max(1,Math.floor(+v||1));renderBillLines()}
+function removeBillLine(id){billRows=billRows.filter(x=>x.id!==id);renderBillLines()}
+function lineAmount(r){let p=db.products.find(x=>x.id===r.productId);return p?p.price*r.qty*(1+p.gst/100):0}
+function billTotals(){let taxable=0,gst=0;billRows.forEach(r=>{let p=db.products.find(x=>x.id===r.productId);if(p){let base=p.price*r.qty;taxable+=base;gst+=base*p.gst/100}});let discount=Math.max(0,+bDiscount.value||0);let total=Math.max(0,taxable+gst-discount);return {taxable,gst,discount,total}}
+function calcBill(){if(!document.getElementById('bTaxable'))return;let t=billTotals();bTaxable.textContent=money(t.taxable);bGst.textContent=money(t.gst);bTotal.textContent=money(t.total)}
+function completeSale(){
+ let rows=billRows.map(r=>({p:db.products.find(p=>p.id===r.productId),qty:r.qty})).filter(x=>x.p);
+ if(!rows.length){billError.textContent='Add at least one product to the invoice.';return}
+ for(let x of rows)if(x.qty>x.p.stock){billError.textContent=`Insufficient stock for ${x.p.name}. Available: ${x.p.stock}`;return}
+ let t=billTotals();if(t.total<=0){billError.textContent='Invoice total must be greater than zero.';return}
+ rows.forEach(x=>x.p.stock-=x.qty);
+ let invoice={id:crypto.randomUUID(),number:`${db.settings.prefix}-${String(db.counter++).padStart(5,'0')}`,date:new Date().toISOString(),customer:cName.value.trim()||'Walk-in customer',phone:cPhone.value.trim(),gstin:cGstin.value.trim(),state:cState.value.trim()||db.settings.state,payment:bPayment.value,items:rows.map(x=>({name:x.p.name,sku:x.p.sku,qty:x.qty,unit:x.p.unit,price:x.p.price,cost:x.p.cost,gst:x.p.gst})),...t};
+ db.sales.unshift(invoice);saveDB();billRows=[];['cName','cPhone','cGstin','cState'].forEach(id=>document.getElementById(id).value='');bDiscount.value=0;renderBillLines();printInvoice(invoice)
+}
+function printInvoice(s){
+ let w=window.open('','_blank','width=850,height=900');if(!w){alert('Please allow pop-ups to print the invoice.');return}
+ let st=db.settings;let itemRows=s.items.map(i=>`<tr><td>${esc(i.name)}</td><td>${i.qty} ${esc(i.unit)}</td><td>₹${i.price.toFixed(2)}</td><td>${i.gst}%</td><td>₹${(i.price*i.qty*(1+i.gst/100)).toFixed(2)}</td></tr>`).join('');
+ w.document.write(`<!doctype html><html><head><title>${s.number}</title><style>body{font:14px Arial;padding:28px;color:#111}h1{margin:0}small{color:#555}.top{display:flex;justify-content:space-between}table{width:100%;border-collapse:collapse;margin-top:24px}td,th{border:1px solid #ccc;padding:9px;text-align:left}.sum{margin:22px 0 0 auto;width:260px}.sum div{display:flex;justify-content:space-between;padding:5px}.grand{font-size:20px;font-weight:bold;border-top:1px solid #333}</style></head><body><div class="top"><div><h1>${esc(st.name)}</h1><p>${esc(st.address)}<br>${esc(st.phone)}<br>GSTIN: ${esc(st.gstin||'Not provided')}</p></div><div><h2>TAX INVOICE</h2><b>${s.number}</b><br>${new Date(s.date).toLocaleString('en-IN')}</div></div><hr><p><b>Bill to:</b> ${esc(s.customer)}<br>Phone: ${esc(s.phone)}<br>GSTIN: ${esc(s.gstin)}<br>Place of supply: ${esc(s.state)}</p><table><thead><tr><th>Item</th><th>Qty</th><th>Rate</th><th>GST</th><th>Amount incl. GST</th></tr></thead><tbody>${itemRows}</tbody></table><div class="sum"><div><span>Taxable</span><b>₹${s.taxable.toFixed(2)}</b></div><div><span>GST</span><b>₹${s.gst.toFixed(2)}</b></div><div><span>Discount</span><b>₹${s.discount.toFixed(2)}</b></div><div class="grand"><span>Total</span><b>₹${s.total.toFixed(2)}</b></div><div><span>Payment</span><b>${esc(s.payment)}</b></div></div><p style="margin-top:50px">Thank you for your business.</p><script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close()
+}
+function renderSales(){salesTable.innerHTML=db.sales.length?`<div class="table-wrap"><table><thead><tr><th>Invoice</th><th>Date</th><th>Customer</th><th>Payment</th><th class="num">Total</th><th></th></tr></thead><tbody>${db.sales.map(s=>`<tr><td><b>${esc(s.number)}</b></td><td>${new Date(s.date).toLocaleDateString('en-IN')}</td><td>${esc(s.customer)}</td><td>${esc(s.payment)}</td><td class="num">${money(s.total)}</td><td><button class="secondary" onclick="reprint('${s.id}')">Print</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No invoices created yet.</div>'}
+function reprint(id){let s=db.sales.find(x=>x.id===id);if(s)printInvoice(s)}
+function renderDashboard(){
+ let d=today(),todays=db.sales.filter(s=>s.date.slice(0,10)===d),sales=todays.reduce((a,s)=>a+s.total,0),profit=todays.reduce((a,s)=>a+s.items.reduce((v,i)=>v+(i.price-i.cost)*i.qty,0)-s.discount,0),low=db.products.filter(p=>p.stock<=p.reorder);
+ mSales.textContent=money(sales);mProfit.textContent=money(profit);mProducts.textContent=db.products.length;mLow.textContent=low.length;
+ lowStock.innerHTML=low.length?`<div class="table-wrap"><table><thead><tr><th>Product</th><th>Stock</th><th>Alert level</th></tr></thead><tbody>${low.map(p=>`<tr><td>${esc(p.name)}</td><td>${p.stock}</td><td>${p.reorder}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">All products are above their alert levels.</div>';
+ recentSales.innerHTML=todays.length?`<div class="table-wrap"><table><thead><tr><th>Invoice</th><th>Customer</th><th class="num">Total</th></tr></thead><tbody>${todays.slice(0,5).map(s=>`<tr><td>${esc(s.number)}</td><td>${esc(s.customer)}</td><td class="num">${money(s.total)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No sales today.</div>'
+}
+function renderSettings(){sName.value=db.settings.name;sGstin.value=db.settings.gstin;sAddress.value=db.settings.address;sPhone.value=db.settings.phone;sState.value=db.settings.state;sPrefix.value=db.settings.prefix}
+function saveSettings(){db.settings={name:sName.value.trim()||'ElectroManage Electricals',gstin:sGstin.value.trim(),address:sAddress.value.trim(),phone:sPhone.value.trim(),state:sState.value.trim(),prefix:sPrefix.value.trim()||'EME'};saveDB();settingsMsg.textContent='Settings saved.'}
+function exportCSV(filename,rows){let csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=filename;a.click();URL.revokeObjectURL(a.href)}
+function exportProducts(){exportCSV('electromanage-products.csv',[['Name','SKU','Category','Unit','Cost','Selling price','GST %','Stock','Reorder level'],...db.products.map(p=>[p.name,p.sku,p.category,p.unit,p.cost,p.price,p.gst,p.stock,p.reorder])])}
+function exportSales(){exportCSV('electromanage-sales.csv',[['Invoice','Date','Customer','Payment','Taxable','GST','Discount','Total'],...db.sales.map(s=>[s.number,s.date,s.customer,s.payment,s.taxable,s.gst,s.discount,s.total])])}
+function backupData(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));a.download='electromanage-backup.json';a.click();URL.revokeObjectURL(a.href)}
+function restoreData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.products||!x.sales||!x.settings)throw Error();db=x;saveDB();renderSettings();alert('Backup restored.')}catch{alert('Invalid backup file.')}};r.readAsText(f)}
+function renderAll(){renderDashboard();renderProducts();renderSales();renderSettings();calcBill()}
+renderAll();showPage('dashboard');
+</script></body></html>
